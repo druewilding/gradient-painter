@@ -67,6 +67,7 @@
                 <button id="undo" class="klods-button" type="button" title="undo (⌘Z)">undo</button>
                 <button id="redo" class="klods-button" type="button" title="redo (⇧⌘Z)">redo</button>
                 <button id="full-screen" class="klods-button" type="button">full screen</button>
+                <button id="keep" class="klods-button" type="button">keep it</button>
                 <button id="clear" class="klods-button klods-button--ghost" type="button">start again</button>
               </div>
               <label class="klods-switch">
@@ -197,6 +198,25 @@
           </aside>
         </div>
       </main>
+
+      <dialog id="keep-dialog" class="klods-modal" aria-labelledby="keep-title">
+        <form method="dialog" class="klods-modal__panel">
+          <div class="klods-modal__header">
+            <h2 id="keep-title" class="klods-modal__title">keep it</h2>
+            <button class="klods-modal__close" type="button" aria-label="close" data-close></button>
+          </div>
+          <div id="keep-swatch" class="keep-swatch" aria-hidden="true"></div>
+          <div class="klods-field">
+            <label class="klods-label" for="keep-name">what's it called?</label>
+            <input id="keep-name" class="klods-input" type="text" maxlength="40" autocomplete="off" required />
+            <p class="klods-help">it'll join the collection in Fancy Gradients, saved in this browser only</p>
+          </div>
+          <div class="klods-modal__actions">
+            <button class="klods-button klods-button--ghost" type="button" data-close>cancel</button>
+            <button class="klods-button klods-button--primary" value="keep">keep it</button>
+          </div>
+        </form>
+      </dialog>
 
       <footer class="klods-footer klods-text-center">
         Made by <a class="klods-link" href="https://www.druewilding.com/">Drue Wilding</a>

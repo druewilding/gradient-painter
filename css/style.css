@@ -160,6 +160,13 @@
   flex-wrap: wrap;
 }
 
+/* The painting, small, in the box that asks for its name */
+.keep-swatch {
+  aspect-ratio: 16 / 9;
+  border-radius: var(--klods-radius-md);
+  border: 1px solid var(--klods-color-border);
+}
+
 /* ── The tools ──────────────────────────────────────────────────────────── */
 
 .painter__tools-title {

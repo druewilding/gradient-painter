@@ -25,7 +25,8 @@ _surprise me_ for something new to start from.
 
 The painting is kept in the page's link, so you can come back to it or share
 it. Any gradient from [Fancy Gradients](https://www.druewilding.com/fancy-gradients/)
-can be remixed here.
+can be remixed here. When you like one, _keep it_: give it a name, and it joins
+the collection in Fancy Gradients, saved in your browser only.
 
 ## Making changes
 
