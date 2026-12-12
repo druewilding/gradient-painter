@@ -33,13 +33,6 @@
 /* ── The canvas ─────────────────────────────────────────────────────────── */
 
 .canvas {
-  position: relative;
-  width: 100%;
-  aspect-ratio: 16 / 10;
-  max-height: 75vh;
-  border: 1px solid var(--klods-color-border);
-  border-radius: var(--klods-radius-lg);
-  box-shadow: var(--klods-shadow-md);
   cursor: crosshair;
   /* Drags paint, rather than scroll the page */
   touch-action: none;
@@ -145,11 +138,22 @@
   padding: 0;
 }
 
+/* Twelve hues across, so each column is one colour from pale to deep */
 .palette {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(2rem, 1fr));
-  gap: var(--klods-space-1);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 3px;
   margin-bottom: var(--klods-space-3);
+}
+
+.palette--today {
+  grid-template-columns: repeat(auto-fill, minmax(1.75rem, 1fr));
+  gap: var(--klods-space-1);
+  margin-bottom: 0;
+}
+
+.painter__help {
+  margin: var(--klods-space-2) 0 0;
 }
 
 .swatch {
@@ -162,7 +166,7 @@
 }
 
 .swatch:hover {
-  scale: 1.1;
+  scale: 1.15;
 }
 
 .swatch[aria-pressed="true"] {

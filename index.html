@@ -30,7 +30,7 @@
 
         <div class="painter__layout">
           <div class="painter__canvas-wrap">
-            <div id="canvas" class="canvas" aria-label="painting: click or tap to add a blob of colour">
+            <div id="canvas" class="site-picture canvas" aria-label="painting: click or tap to add a blob of colour">
               <button class="klods-button exit-full-screen" type="button">exit full screen</button>
               <p id="empty" class="canvas__empty">click or tap anywhere to paint</p>
               <div id="handles" class="canvas__handles"></div>
@@ -66,10 +66,19 @@
               <h2 id="tools-title" class="painter__tools-title">brush</h2>
 
               <fieldset class="painter__field">
+                <legend class="klods-label">today's colours</legend>
+                <div id="today" class="palette palette--today"></div>
+                <p class="klods-help painter__help">
+                  from <a class="klods-link" href="https://www.druewilding.com/daily-color/">daily-color</a>, new every
+                  day
+                </p>
+              </fieldset>
+
+              <fieldset class="painter__field">
                 <legend class="klods-label">colour</legend>
                 <div id="palette" class="palette"></div>
                 <label class="klods-input klods-input--color painter__custom">
-                  <input id="color" type="color" value="#87ceeb" />
+                  <input id="color" type="color" />
                   <span>any colour</span>
                 </label>
               </fieldset>

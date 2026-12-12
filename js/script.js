@@ -1,27 +1,95 @@
+import { surprise, todaysColors } from "./generate.js";
 import { blobCss, cssText, fromHash, paint, splitAlpha, toHash, withAlpha } from "./gradient.js";
 import { copy, fullScreen, siteUrl } from "./site.js";
 
+// The palette: a column for each hue round the colour wheel, from pale at the
+// top to deep at the bottom, then greys. Worked out in OKLCH with daily-color,
+// so each row is equally light and strong all the way along.
 const colors = [
-  "#87ceeb",
-  "#fffacd",
-  "#fff0f5",
-  "#f5fffa",
-  "#ff7f50",
-  "#40e0d0",
-  "#9dc183",
-  "#d896ff",
-  "#f5f5dc",
-  "#708090",
-  "#ea7e5d",
-  "#1560bd",
-  "#708238",
-  "#ffdb58",
-  "#008080",
-  "#cb4154",
-  "#36454f",
-  "#ffe5b4",
-  "#4b0082",
-  "#228b22",
+  "#ffdfdc",
+  "#ffe1d1",
+  "#fae5c3",
+  "#eceac4",
+  "#ddefcc",
+  "#d1f2d7",
+  "#c5f3e9",
+  "#c3f1fd",
+  "#d7eaff",
+  "#e1e7ff",
+  "#eee1ff",
+  "#ffddef",
+  "#ffb5ae",
+  "#ffb891",
+  "#f0c374",
+  "#d5cf77",
+  "#b3d98c",
+  "#95dfa4",
+  "#6fe2cd",
+  "#6addf7",
+  "#a2cfff",
+  "#bbc7ff",
+  "#d9baff",
+  "#feaddb",
+  "#ff7871",
+  "#fa8233",
+  "#d99b00",
+  "#b7ac00",
+  "#83bc38",
+  "#43c46b",
+  "#00c2ab",
+  "#00bbda",
+  "#59adff",
+  "#8f9fff",
+  "#c189fc",
+  "#f077c0",
+  "#db4241",
+  "#c85d00",
+  "#a77600",
+  "#8c8300",
+  "#5f9200",
+  "#009a46",
+  "#009583",
+  "#0090a8",
+  "#0083e0",
+  "#636fef",
+  "#9b5ad9",
+  "#ca449a",
+  "#972527",
+  "#873d00",
+  "#704e00",
+  "#5e5800",
+  "#3e6200",
+  "#00672c",
+  "#006457",
+  "#006071",
+  "#005798",
+  "#4048a6",
+  "#693996",
+  "#8b2868",
+  "#581b1a",
+  "#542300",
+  "#442e00",
+  "#383400",
+  "#243b00",
+  "#003f18",
+  "#003c34",
+  "#003a45",
+  "#01345e",
+  "#272d60",
+  "#3e2457",
+  "#511c3d",
+  "#ffffff",
+  "#e4e4e4",
+  "#cacaca",
+  "#b1b1b1",
+  "#989898",
+  "#808080",
+  "#696969",
+  "#525252",
+  "#3d3d3d",
+  "#292929",
+  "#161616",
+  "#000000",
 ];
 
 const $ = (id) => document.getElementById(id);
@@ -39,7 +107,7 @@ const controls = {
 // which in CSS is first.
 let painting = { type: "blobs", blobs: [] };
 let selected = null;
-const brush = { color: colors[0], alpha: 1, size: 80, shape: "circle" };
+const brush = { color: todaysColors()[0], alpha: 1, size: 80, shape: "circle" };
 let preview = null;
 
 // ── History ────────────────────────────────────────────────────────────────
@@ -257,16 +325,21 @@ $("show-dots").addEventListener("change", (event) => {
 
 // ── The tools ──────────────────────────────────────────────────────────────
 
-for (const color of colors) {
-  const swatch = document.createElement("button");
-  swatch.type = "button";
-  swatch.className = "swatch";
-  swatch.style.backgroundColor = color;
-  swatch.dataset.color = color;
-  swatch.setAttribute("aria-label", color);
-  swatch.addEventListener("click", () => setColor(color));
-  $("palette").append(swatch);
+function addSwatches(list, into) {
+  for (const color of list) {
+    const swatch = document.createElement("button");
+    swatch.type = "button";
+    swatch.className = "swatch";
+    swatch.style.backgroundColor = color;
+    swatch.dataset.color = color;
+    swatch.setAttribute("aria-label", color);
+    swatch.addEventListener("click", () => setColor(color));
+    into.append(swatch);
+  }
 }
+
+addSwatches(todaysColors(), $("today"));
+addSwatches(colors, $("palette"));
 
 function setColor(hex) {
   brush.color = hex;
@@ -368,19 +441,8 @@ document.addEventListener("keydown", (event) => {
 // ── Surprise! ──────────────────────────────────────────────────────────────
 
 $("surprise").addEventListener("click", () => {
-  const random = (min, max) => Math.round(min + Math.random() * (max - min));
-  const pick = () => colors[random(0, colors.length - 1)];
-  const count = random(3, 7);
-  painting = {
-    type: "blobs",
-    background: Math.random() < 0.4 ? pick() : undefined,
-    blobs: Array.from({ length: count }, () => ({
-      x: random(0, 100),
-      y: random(0, 100),
-      color: pick(),
-      size: random(40, 100),
-    })),
-  };
+  const { name: _, ...fresh } = surprise({ blobsOnly: true });
+  painting = fresh;
   selected = null;
   commit();
 });

@@ -69,6 +69,19 @@
   margin: var(--klods-space-3) 0 0;
 }
 
+/* ── The picture ────────────────────────────────────────────────────────── */
+
+/* The big gradient: the same size on every page */
+.site-picture {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 70vh;
+  border: 1px solid var(--klods-color-border);
+  border-radius: var(--klods-radius-lg);
+  box-shadow: var(--klods-shadow-md);
+}
+
 /* ── Full screen ────────────────────────────────────────────────────────── */
 
 /* A way out, which shows when the pointer is over the picture */
@@ -98,8 +111,7 @@
   }
 }
 
-.stage:fullscreen,
-.canvas:fullscreen {
+.site-picture:fullscreen {
   /* What's behind a see-through gradient, as on the page, rather than black */
   background-color: var(--klods-color-bg);
   max-height: none;
