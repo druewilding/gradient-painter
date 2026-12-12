@@ -230,6 +230,7 @@ function render() {
   $("undo").disabled = undoStack.length < 2;
   $("redo").disabled = redoStack.length === 0;
   $("copy").disabled = isBlank() && !painting.background;
+  $("keep").disabled = isBlank();
   document.querySelector(`input[name=kind][value=${painting.type}]`).checked = true;
 
   const remixing = painting.name && !isBlank();
@@ -640,6 +641,27 @@ $("surprise").addEventListener("click", () => {
 $("copy").addEventListener("click", () => copy(cssText(painting), "copied!", $("copy")));
 
 fullScreen(canvas, $("full-screen"));
+
+// Keeping it: give it a name, and it joins the collection in Fancy Gradients,
+// which saves it and shows it
+const keepDialog = $("keep-dialog");
+
+$("keep").addEventListener("click", () => {
+  paint($("keep-swatch"), painting);
+  $("keep-name").value = "";
+  keepDialog.returnValue = "";
+  keepDialog.showModal();
+});
+
+for (const button of keepDialog.querySelectorAll("[data-close]")) {
+  button.addEventListener("click", () => keepDialog.close());
+}
+
+keepDialog.addEventListener("close", () => {
+  const name = $("keep-name").value.trim();
+  if (keepDialog.returnValue !== "keep" || !name) return;
+  location.href = siteUrl(`/fancy-gradients/#keep&${toHash({ ...painting, name })}`);
+});
 
 // ── Start ──────────────────────────────────────────────────────────────────
 
