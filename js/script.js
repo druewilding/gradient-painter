@@ -18,7 +18,7 @@ const colors = [
   "#36454F",
   "#FFE5B4",
   "#4B0082",
-  "#228B22"
+  "#228B22",
 ];
 
 let currentColor = colors[0];
@@ -27,59 +27,59 @@ let gradients = [];
 let undoStack = [];
 let redoStack = [];
 
-let previewGradient = '';
+let previewGradient = "";
 
-const colorPicker = document.getElementById('colorPicker');
+const colorPicker = document.getElementById("colorPicker");
 
 colors.forEach((color, index) => {
-  const button = document.createElement('button');
-  button.className = 'colorBtn';
+  const button = document.createElement("button");
+  button.className = "colorBtn";
   button.style.backgroundColor = color;
   if (index === 0) {
-    button.classList.add('active');
+    button.classList.add("active");
   }
-  button.setAttribute('data-color', color);
-  button.addEventListener('click', function () {
-    currentColor = this.getAttribute('data-color');
-    const activeButton = document.querySelector('.colorBtn.active');
+  button.setAttribute("data-color", color);
+  button.addEventListener("click", function () {
+    currentColor = this.getAttribute("data-color");
+    const activeButton = document.querySelector(".colorBtn.active");
     if (activeButton) {
-      activeButton.classList.remove('active');
+      activeButton.classList.remove("active");
     }
-    this.classList.add('active');
+    this.classList.add("active");
   });
   colorPicker.appendChild(button);
 });
 
-const sizeDropdown = document.getElementById('size');
-sizeDropdown.addEventListener('change', function () {
+const sizeDropdown = document.getElementById("size");
+sizeDropdown.addEventListener("change", function () {
   size = this.value;
 });
 
-const canvas = document.getElementById('canvas');
+const canvas = document.getElementById("canvas");
 
-canvas.addEventListener('click', function (e) {
+canvas.addEventListener("click", function (e) {
   const rect = canvas.getBoundingClientRect();
-  const x = Math.round((e.clientX - rect.left) / rect.width * 100);
-  const y = Math.round((e.clientY - rect.top) / rect.height * 100);
+  const x = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+  const y = Math.round(((e.clientY - rect.top) / rect.height) * 100);
   addGradient(x, y, currentColor, size);
 });
 
-canvas.addEventListener('mousemove', function (e) {
+canvas.addEventListener("mousemove", function (e) {
   const rect = canvas.getBoundingClientRect();
-  const x = Math.round((e.clientX - rect.left) / rect.width * 100);
-  const y = Math.round((e.clientY - rect.top) / rect.height * 100);
-  
+  const x = Math.round(((e.clientX - rect.left) / rect.width) * 100);
+  const y = Math.round(((e.clientY - rect.top) / rect.height) * 100);
+
   previewGradient = `radial-gradient(circle at ${x}% ${y}%, ${currentColor}, transparent ${size}%)`;
-  canvas.style.backgroundImage = [...gradients, previewGradient].join(', ');
+  canvas.style.backgroundImage = [...gradients, previewGradient].join(", ");
 });
 
-canvas.addEventListener('mouseout', function () {
-  canvas.style.backgroundImage = gradients.join(', ');
+canvas.addEventListener("mouseout", function () {
+  canvas.style.backgroundImage = gradients.join(", ");
 });
 
-document.getElementById('undo').addEventListener('click', undoLast);
-document.getElementById('redo').addEventListener('click', redoLast);
-document.getElementById('reset').addEventListener('click', resetCanvas);
+document.getElementById("undo").addEventListener("click", undoLast);
+document.getElementById("redo").addEventListener("click", redoLast);
+document.getElementById("reset").addEventListener("click", resetCanvas);
 
 function addGradient(x, y, color, size) {
   const gradient = `radial-gradient(circle at ${x}% ${y}%, ${color}, transparent ${size}%)`;
@@ -89,7 +89,7 @@ function addGradient(x, y, color, size) {
 
 function updateCanvas() {
   gradients = [...undoStack];
-  canvas.style.backgroundImage = gradients.join(', ');
+  canvas.style.backgroundImage = gradients.join(", ");
   updateCSSOutput();
 }
 
@@ -117,7 +117,7 @@ function resetCanvas() {
 }
 
 function updateCSSOutput() {
-  const cssOutput = document.getElementById('cssOutput');
+  const cssOutput = document.getElementById("cssOutput");
   if (gradients.length === 0) {
     cssOutput.textContent = "";
   } else {
