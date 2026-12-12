@@ -1,0 +1,35 @@
+name: Deploy please
+
+# Puts a release of gradient-painter on GitHub Pages at druewilding.com/gradient-painter.
+#
+# Only releases go live: merging to main deploys nothing until release please
+# makes a release of it. A new release deploys itself. Run it by hand
+# (Actions → Deploy please → Run workflow) to deploy the latest release again,
+# or name another one, e.g. v1.0.0, to roll back.
+#
+# The steps are shared: https://github.com/druewilding/workflows
+
+on:
+  release:
+    types: [created]
+  workflow_dispatch:
+    inputs:
+      version:
+        type: string
+        description: Release to deploy, or main (leave empty for the latest release)
+        required: false
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy-please:
+    uses: druewilding/workflows/.github/workflows/deploy-please.yml@v1
+    with:
+      version: ${{ inputs.version }}
+      build: |
+        npm ci
+        npm run lint:check
+        npm run build

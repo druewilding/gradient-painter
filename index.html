@@ -1,45 +1,45 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Gradient Painter</title>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
 
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Gradient Painter</title>
-  <link rel="stylesheet" href="css/style.css">
-</head>
-
-<body>
-  <h1>Gradient Painter</h1>
-  <p>Pick a colour and start painting!</p>
-  <div id="colorPicker"></div>
-  <div id="sizePicker">
-    <label for="size">Brush size:</label>
-    <select id="size">
-      <option value="10">10%</option>
-      <option value="20">20%</option>
-      <option value="30">30%</option>
-      <option value="40">40%</option>
-      <option value="50">50%</option>
-      <option value="60">60%</option>
-      <option value="70">70%</option>
-      <option value="80" selected>80%</option>
-      <option value="90">90%</option>
-      <option value="100">100%</option>
-    </select>
-  </div>
-  <div id="canvas"></div>
-  <div class="buttons">
-    <button id="undo">Undo</button>
-    <button id="redo">Redo</button>
-    <button id="reset">Reset</button>
-  </div>
-  <h2>CSS</h2>
-  <pre id="cssOutput"></pre>
-  <footer>
-    <p>want some inspiration? take a look at <a href="/fancy-gradients/">Fancy
-        Gradients</a> where i collect some good ones!</p>
-  </footer>
-  <script src="js/script.js"></script>
-</body>
-
+  <body>
+    <h1>Gradient Painter</h1>
+    <p>Pick a colour and start painting!</p>
+    <div id="colorPicker"></div>
+    <div id="sizePicker">
+      <label for="size">Brush size:</label>
+      <select id="size">
+        <option value="10">10%</option>
+        <option value="20">20%</option>
+        <option value="30">30%</option>
+        <option value="40">40%</option>
+        <option value="50">50%</option>
+        <option value="60">60%</option>
+        <option value="70">70%</option>
+        <option value="80" selected>80%</option>
+        <option value="90">90%</option>
+        <option value="100">100%</option>
+      </select>
+    </div>
+    <div id="canvas"></div>
+    <div class="buttons">
+      <button id="undo">Undo</button>
+      <button id="redo">Redo</button>
+      <button id="reset">Reset</button>
+    </div>
+    <h2>CSS</h2>
+    <pre id="cssOutput"></pre>
+    <footer>
+      <p>
+        want some inspiration? take a look at <a href="/fancy-gradients/">Fancy Gradients</a> where i collect some good
+        ones!
+      </p>
+    </footer>
+    <script src="js/script.js"></script>
+  </body>
 </html>
