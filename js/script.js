@@ -646,9 +646,16 @@ fullScreen(canvas, $("full-screen"));
 // which saves it and shows it
 const keepDialog = $("keep-dialog");
 
+// A remix keeps the name it came with, so suggest the next one: sunset becomes
+// sunset 2, and sunset 2 becomes sunset 3
+function nextName(name) {
+  const [, base, number] = name.match(/^(.*?)\s+(\d+)$/) || [, name, 1];
+  return `${base} ${Number(number) + 1}`;
+}
+
 $("keep").addEventListener("click", () => {
   paint($("keep-swatch"), painting);
-  $("keep-name").value = "";
+  $("keep-name").value = painting.name ? nextName(painting.name) : "";
   keepDialog.returnValue = "";
   keepDialog.showModal();
 });
