@@ -1,0 +1,182 @@
+/* What every page of the gradient minisite shares (keep the copies in
+   fancy-gradients and gradient-painter the same). */
+
+/* A rich violet, in light and dark, and the whole width of the screen */
+:root {
+  --klods-content-max: none;
+  --klods-color-accent: light-dark(#7a2fc0, #d2a6ff);
+  --klods-color-accent-fg: light-dark(#ffffff, #1f0a36);
+  --site-gradient:
+    radial-gradient(circle at 20% 30%, #ff00ff99, transparent 70%),
+    radial-gradient(circle at 80% 60%, #00ffff99, transparent 60%), linear-gradient(90deg, #7a2fc0, #3a2d5d);
+}
+
+/* klods components set their own display, which would beat the hidden attribute */
+[hidden] {
+  display: none;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+
+.site-header {
+  justify-content: center;
+  padding-block: var(--klods-space-2);
+}
+
+.site-nav {
+  justify-content: center;
+}
+
+.site-nav .klods-segmented__option {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-nav .klods-segmented__option[aria-current="page"] {
+  color: var(--klods-color-accent-fg);
+  background: var(--klods-color-accent);
+}
+
+/* ── Title ──────────────────────────────────────────────────────────────── */
+
+.site-intro {
+  margin-bottom: var(--klods-space-6);
+  text-align: center;
+}
+
+/* Only as wide as the words, so the ribbon below can match them */
+.site-title {
+  width: fit-content;
+  margin: 0 auto;
+  font-size: clamp(2.25rem, 8vw, 3.75rem);
+  line-height: var(--klods-line-height-tight);
+  letter-spacing: -0.03em;
+}
+
+/* A ribbon under the title, in the gradient of the moment */
+.site-title::after {
+  content: "";
+  display: block;
+  height: 0.5rem;
+  margin: var(--klods-space-3) auto 0;
+  border-radius: var(--klods-radius-pill);
+  background-color: var(--current-background, transparent);
+  background-image: var(--current-gradient, var(--site-gradient));
+  transition: background var(--klods-transition);
+}
+
+.site-intro .klods-lead {
+  margin: var(--klods-space-3) 0 0;
+}
+
+/* ── The picture ────────────────────────────────────────────────────────── */
+
+/* The big gradient: the same size on every page */
+.site-picture {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 70vh;
+  border: 1px solid var(--klods-color-border);
+  border-radius: var(--klods-radius-lg);
+  box-shadow: var(--klods-shadow-md);
+}
+
+/* ── Full screen ────────────────────────────────────────────────────────── */
+
+/* A way out, which shows when the pointer is over the picture */
+.exit-full-screen {
+  display: none;
+  position: absolute;
+  top: var(--klods-space-4);
+  right: var(--klods-space-4);
+  z-index: 1;
+  opacity: 0;
+  transition: opacity var(--klods-transition);
+}
+
+:fullscreen > .exit-full-screen {
+  display: inline-flex;
+}
+
+:fullscreen:hover > .exit-full-screen,
+.exit-full-screen:focus-visible {
+  opacity: 1;
+}
+
+/* No pointer to hover with on a phone */
+@media (hover: none) {
+  :fullscreen > .exit-full-screen {
+    opacity: 1;
+  }
+}
+
+.site-picture:fullscreen {
+  /* What's behind a see-through gradient, as on the page, rather than black */
+  background-color: var(--klods-color-bg);
+  max-height: none;
+  border: 0;
+  border-radius: 0;
+}
+
+/* ── The rest ───────────────────────────────────────────────────────────── */
+
+/* The CSS to copy, with a copy button in its corner */
+.css-box {
+  position: relative;
+}
+
+.css-box__copy {
+  position: absolute;
+  top: var(--klods-space-2);
+  right: var(--klods-space-2);
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  border: 1px solid var(--klods-color-border);
+  border-radius: var(--klods-radius-md);
+  background: var(--klods-color-surface);
+  color: var(--klods-color-fg);
+  cursor: pointer;
+  transition:
+    background var(--klods-transition),
+    color var(--klods-transition);
+}
+
+.css-box__copy:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.css-box__copy:hover:not(:disabled) {
+  background: var(--klods-color-surface-2);
+}
+
+.css-box__copy:focus-visible {
+  outline: 2px solid var(--klods-color-accent);
+  outline-offset: 2px;
+}
+
+.css-box__copy svg {
+  width: 1.125rem;
+  height: 1.125rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* A tick for a moment after copying */
+.css-box__copy[data-copied] {
+  color: var(--klods-color-success);
+}
+
+.css-output {
+  max-height: 22rem;
+  white-space: pre;
+  margin: 0;
+  font-size: var(--klods-font-size-sm);
+}
