@@ -31,6 +31,7 @@
         <div class="painter__layout">
           <div class="painter__canvas-wrap">
             <div id="canvas" class="canvas" aria-label="painting: click or tap to add a blob of colour">
+              <button class="klods-button exit-full-screen" type="button">exit full screen</button>
               <p id="empty" class="canvas__empty">click or tap anywhere to paint</p>
               <div id="handles" class="canvas__handles"></div>
             </div>
@@ -39,6 +40,7 @@
               <div class="klods-cluster klods-cluster--gap-2">
                 <button id="undo" class="klods-button" type="button" title="undo (⌘Z)">undo</button>
                 <button id="redo" class="klods-button" type="button" title="redo (⇧⌘Z)">redo</button>
+                <button id="full-screen" class="klods-button" type="button">full screen</button>
                 <button id="clear" class="klods-button klods-button--ghost" type="button">start again</button>
               </div>
               <label class="klods-switch">
@@ -46,6 +48,16 @@
                 <span class="klods-switch__track"></span>
                 <span class="klods-switch__label">show the dots</span>
               </label>
+            </div>
+
+            <div class="css-box">
+              <pre class="klods-pre css-output"><code id="css"></code></pre>
+              <button id="copy" class="css-box__copy" type="button" aria-label="copy the css" title="copy the css">
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="8" y="8" width="12" height="12" rx="2" />
+                  <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+                </svg>
+              </button>
             </div>
           </div>
 
@@ -117,24 +129,6 @@
             </div>
           </aside>
         </div>
-
-        <section class="painter__output" aria-labelledby="css-title">
-          <div class="klods-spread">
-            <h2 id="css-title" class="painter__output-title">CSS</h2>
-            <div class="klods-cluster klods-cluster--gap-2">
-              <button id="copy" class="klods-button klods-button--primary" type="button">copy css</button>
-              <button id="share" class="klods-button" type="button">copy link</button>
-            </div>
-          </div>
-          <pre class="klods-pre css-output"><code id="css"></code></pre>
-        </section>
-
-        <aside class="klods-card site-elsewhere">
-          <p>
-            want some inspiration? take a look at
-            <a class="klods-link" href="/fancy-gradients/">Fancy Gradients</a> where i collect some good ones!
-          </p>
-        </aside>
       </main>
 
       <footer class="klods-footer klods-text-center">

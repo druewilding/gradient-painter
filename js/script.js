@@ -1,5 +1,5 @@
 import { blobCss, cssText, fromHash, paint, splitAlpha, toHash, withAlpha } from "./gradient.js";
-import { copy, siteUrl } from "./site.js";
+import { copy, fullScreen, siteUrl } from "./site.js";
 
 const colors = [
   "#87ceeb",
@@ -95,6 +95,7 @@ function render() {
   $("css").textContent = painting.blobs.length || painting.background ? cssText(painting) : "/* paint something! */";
   $("undo").disabled = undoStack.length < 2;
   $("redo").disabled = redoStack.length === 0;
+  $("copy").disabled = !painting.blobs.length && !painting.background;
 
   const remixing = painting.name && painting.blobs.length;
   $("remixing").hidden = !remixing;
@@ -170,7 +171,7 @@ function pointAt(event) {
 let dragging = null;
 
 canvas.addEventListener("pointerdown", (event) => {
-  if (event.button !== 0) return;
+  if (event.button !== 0 || document.fullscreenElement) return;
   const handle = event.target.closest(".handle");
   if (handle) {
     selected = Number(handle.dataset.index);
@@ -181,13 +182,15 @@ canvas.addEventListener("pointerdown", (event) => {
     selected = 0;
   }
   preview = null;
-  dragging = { pointer: event.pointerId, moved: !handle };
+  dragging = { pointer: event.pointerId, moved: !handle, painting: !handle };
   canvas.setPointerCapture(event.pointerId);
   render();
   event.preventDefault();
 });
 
 canvas.addEventListener("pointermove", (event) => {
+  // Full screen is for looking at it, not painting
+  if (document.fullscreenElement) return;
   if (dragging?.pointer === event.pointerId) {
     Object.assign(painting.blobs[selected], pointAt(event));
     dragging.moved = true;
@@ -201,8 +204,11 @@ canvas.addEventListener("pointermove", (event) => {
 
 function stopDragging(event) {
   if (dragging?.pointer !== event.pointerId) return;
-  const { moved } = dragging;
+  const { moved, painting: wasNew } = dragging;
   dragging = null;
+  // A new blob is only chosen while it's placed, so the brush is free for the
+  // next one; click its dot to change it
+  if (wasNew) selected = null;
   if (moved) commit();
   else render();
 }
@@ -381,8 +387,9 @@ $("surprise").addEventListener("click", () => {
 
 // ── Sharing ────────────────────────────────────────────────────────────────
 
-$("copy").addEventListener("click", () => copy(cssText(painting)));
-$("share").addEventListener("click", () => copy(location.href, "copied a link to your painting!"));
+$("copy").addEventListener("click", () => copy(cssText(painting), "copied!", $("copy")));
+
+fullScreen(canvas, $("full-screen"));
 
 // ── Start ──────────────────────────────────────────────────────────────────
 

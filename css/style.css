@@ -10,11 +10,16 @@
   gap: var(--klods-space-5);
 }
 
+/* Wider: the brush goes on the left */
 @media (min-width: 60rem) {
   .painter__layout {
-    grid-template-columns: minmax(0, 1fr) 19rem;
+    grid-template-columns: minmax(21rem, 28%) minmax(0, 1fr);
     align-items: start;
     gap: var(--klods-space-6);
+  }
+
+  .painter__tools {
+    order: -1;
   }
 }
 
@@ -39,6 +44,16 @@
   /* Drags paint, rather than scroll the page */
   touch-action: none;
   user-select: none;
+}
+
+/* Full screen is for looking at it, not painting */
+.canvas:fullscreen {
+  cursor: auto;
+}
+
+.canvas:fullscreen .canvas__handles,
+.canvas:fullscreen .canvas__empty {
+  display: none;
 }
 
 .canvas__empty {
@@ -172,20 +187,6 @@ output {
   font-size: var(--klods-font-size-sm);
   font-variant-numeric: tabular-nums;
   text-align: right;
-}
-
-/* ── The CSS ────────────────────────────────────────────────────────────── */
-
-.painter__output {
-  display: flex;
-  flex-direction: column;
-  gap: var(--klods-space-3);
-  margin-top: var(--klods-space-6);
-}
-
-.painter__output-title {
-  margin: 0;
-  font-size: var(--klods-font-size-xl);
 }
 
 @media (prefers-reduced-motion: reduce) {
