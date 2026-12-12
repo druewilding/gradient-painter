@@ -116,6 +116,46 @@
   }
 }
 
+/* ── The colour stops ────────────────────────────────────────────────────── */
+
+.stops-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--klods-space-2);
+}
+
+.stops-field[hidden] {
+  display: none;
+}
+
+/* Room at the ends, so the end dots aren't cut off */
+.stops {
+  position: relative;
+  height: 2.25rem;
+  margin-inline: 0.75rem;
+  border: 1px solid var(--klods-color-border);
+  border-radius: var(--klods-radius-md);
+  box-shadow: var(--klods-shadow-sm);
+  cursor: copy;
+  touch-action: none;
+}
+
+.stops .handle {
+  top: 50%;
+}
+
+.stops-help {
+  margin: 0;
+}
+
+/* The middle of a radial or conic gradient */
+.handle--middle {
+  width: 1.5rem;
+  height: 1.5rem;
+  background: radial-gradient(circle, var(--klods-color-fg) 0 2px, transparent 3px), var(--klods-color-bg);
+  cursor: move;
+}
+
 .painter__bar {
   flex-wrap: wrap;
 }

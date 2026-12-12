@@ -69,24 +69,44 @@ function bright(lightness, chroma, hue) {
   return oklch(yellowish ? Math.max(lightness, 0.82) : lightness, chroma, hue);
 }
 
-/** A brand new gradient, never seen before */
-export function surprise({ random = Math.random, blobsOnly = false } = {}) {
+/**
+ * A brand new gradient, never seen before. Its type is picked at random
+ * (mostly blobs) unless asked for.
+ */
+export function surprise({ random = Math.random, type } = {}) {
   const between = (min, max) => min + random() * (max - min);
   const pick = (list) => list[Math.floor(random() * list.length)];
   const base = between(0, 360);
   const turns = pick(schemes);
   const hue = () => (base + pick(turns) + between(-12, 12) + 360) % 360;
   const name = `${pick(adjectives)} ${pick(nouns)}`;
+  const chance = random();
+  const kind = type || (chance < 0.7 ? "blobs" : chance < 0.82 ? "linear" : chance < 0.9 ? "radial" : "conic");
+  const stop = (turn) => ({ color: bright(between(0.6, 0.85), between(0.12, 0.2), (base + turn + 360) % 360) });
 
-  if (!blobsOnly && random() < 0.2) {
+  if (kind === "linear") {
     const stops = turns.slice(0, random() < 0.5 ? 2 : 3);
+    return { type: "linear", name, angle: Math.round(between(0, 72)) * 5, stops: stops.map(stop) };
+  }
+  if (kind === "radial") {
     return {
-      type: "linear",
+      type: "radial",
+      name,
+      x: Math.round(between(15, 85)),
+      y: Math.round(between(15, 85)),
+      stops: turns.slice(0, 3).map(stop),
+    };
+  }
+  if (kind === "conic") {
+    // Back to the first colour at the end, so there's no seam
+    const stops = turns.map(stop);
+    return {
+      type: "conic",
       name,
       angle: Math.round(between(0, 72)) * 5,
-      stops: stops.map((turn) => ({
-        color: oklch(between(0.55, 0.85), between(0.12, 0.2), (base + turn + 360) % 360),
-      })),
+      x: Math.round(between(30, 70)),
+      y: Math.round(between(30, 70)),
+      stops: [...stops, stops[0]],
     };
   }
 

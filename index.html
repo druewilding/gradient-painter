@@ -30,10 +30,15 @@
 
         <div class="painter__layout">
           <div class="painter__canvas-wrap">
-            <div id="canvas" class="site-picture canvas" aria-label="painting: click or tap to add a blob of colour">
+            <div id="canvas" class="site-picture canvas" aria-label="the painting">
               <button class="klods-button exit-full-screen" type="button">exit full screen</button>
               <p id="empty" class="canvas__empty">click or tap anywhere to paint</p>
               <div id="handles" class="canvas__handles"></div>
+            </div>
+
+            <div id="stops-field" class="stops-field" hidden>
+              <div id="stops" class="stops" aria-label="colour stops"></div>
+              <p id="stops-help" class="klods-help stops-help"></p>
             </div>
 
             <div class="klods-spread painter__bar">
@@ -63,6 +68,30 @@
 
           <aside class="klods-card painter__tools" aria-label="brush">
             <div class="klods-stack">
+              <div class="klods-field">
+                <span class="klods-label" id="kind-label">kind</span>
+                <div class="klods-segmented" role="radiogroup" aria-labelledby="kind-label">
+                  <label class="klods-segmented__option">
+                    <input class="klods-segmented__input" type="radio" name="kind" value="blobs" checked />
+                    blobs
+                  </label>
+                  <label class="klods-segmented__option">
+                    <input class="klods-segmented__input" type="radio" name="kind" value="linear" />
+                    linear
+                  </label>
+                  <label class="klods-segmented__option">
+                    <input class="klods-segmented__input" type="radio" name="kind" value="radial" />
+                    radial
+                  </label>
+                  <label class="klods-segmented__option">
+                    <input class="klods-segmented__input" type="radio" name="kind" value="conic" />
+                    conic
+                  </label>
+                </div>
+              </div>
+
+              <hr class="painter__rule" />
+
               <h2 id="tools-title" class="painter__tools-title">brush</h2>
 
               <fieldset class="painter__field">
@@ -91,7 +120,7 @@
                 </div>
               </div>
 
-              <div class="klods-field">
+              <div id="size-field" class="klods-field">
                 <label class="klods-label" for="size">size</label>
                 <div class="klods-input klods-input--range">
                   <input id="size" type="range" min="5" max="150" value="80" />
@@ -99,7 +128,7 @@
                 </div>
               </div>
 
-              <div class="klods-field">
+              <div id="shape-field" class="klods-field">
                 <span class="klods-label" id="shape-label">shape</span>
                 <div class="klods-segmented" role="radiogroup" aria-labelledby="shape-label">
                   <label class="klods-segmented__option">
@@ -110,6 +139,14 @@
                     <input class="klods-segmented__input" type="radio" name="shape" value="ellipse" />
                     stretchy
                   </label>
+                </div>
+              </div>
+
+              <div id="angle-field" class="klods-field" hidden>
+                <label class="klods-label" for="angle">angle</label>
+                <div class="klods-input klods-input--range">
+                  <input id="angle" type="range" min="0" max="359" value="90" />
+                  <output id="angle-value" for="angle">90°</output>
                 </div>
               </div>
 

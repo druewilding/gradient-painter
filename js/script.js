@@ -1,5 +1,5 @@
 import { surprise, todaysColors } from "./generate.js";
-import { blobCss, cssText, fromHash, paint, splitAlpha, toHash, withAlpha } from "./gradient.js";
+import { cssText, fromHash, layers, paint, placeStops, splitAlpha, toHash, withAlpha } from "./gradient.js";
 import { copy, fullScreen, siteUrl } from "./site.js";
 
 // The palette: a column for each hue round the colour wheel, from pale at the
@@ -95,20 +95,86 @@ const colors = [
 const $ = (id) => document.getElementById(id);
 const canvas = $("canvas");
 const handles = $("handles");
+const stopsBar = $("stops");
 const controls = {
   color: $("color"),
   opacity: $("opacity"),
   size: $("size"),
+  angle: $("angle"),
   background: $("background"),
   hasBackground: $("has-background"),
 };
 
-// The painting, and which blob (if any) is being changed. New blobs go on top,
-// which in CSS is first.
+// The painting, and which blob or colour stop (if any) is being changed. New
+// blobs go on top, which in CSS is first.
 let painting = { type: "blobs", blobs: [] };
 let selected = null;
 const brush = { color: todaysColors()[0], alpha: 1, size: 80, shape: "circle" };
 let preview = null;
+
+/** Linear, radial and conic gradients are made of colour stops, not blobs */
+const hasStops = () => painting.type !== "blobs";
+
+/** What the dots stand for: the blobs, or the colour stops */
+const items = () => (hasStops() ? painting.stops : painting.blobs);
+
+const isBlank = () => painting.type === "blobs" && painting.blobs.length === 0;
+
+const clamp = (n) => Math.min(100, Math.max(0, Math.round(n)));
+
+// ── Kinds ──────────────────────────────────────────────────────────────────
+
+/** A painting of a kind, from some colours (or the brush and today's) */
+function fresh(kind, colors = []) {
+  if (kind === "blobs") {
+    return {
+      type: "blobs",
+      blobs: colors.slice(0, 6).map((color, i, list) => {
+        const along = list.length > 1 ? i / (list.length - 1) : 0.5;
+        return { x: clamp(15 + along * 70), y: clamp(20 + Math.sin(along * Math.PI) * 50), color, size: 70 };
+      }),
+    };
+  }
+  const start = colors.length >= 2 ? colors : [brush.color, ...todaysColors().slice(1, 3)];
+  const gradient = { type: kind, stops: placeStops(start.slice(0, 6).map((color) => ({ color }))) };
+  if (kind !== "radial") gradient.angle = 90;
+  if (kind !== "linear") Object.assign(gradient, { x: 50, y: 50 });
+  if (kind === "conic") gradient.stops.push({ color: gradient.stops[0].color, at: 100 });
+  return placed(gradient);
+}
+
+/** Fills in what a gradient from a link or a surprise may have left out */
+function placed(gradient) {
+  if (gradient.type === "blobs") return gradient;
+  const full = { ...gradient, stops: placeStops(gradient.stops) };
+  if (full.type !== "radial" && !Number.isFinite(full.angle)) full.angle = 0;
+  if (full.type !== "linear" && !Number.isFinite(full.x)) Object.assign(full, { x: 50, y: 50 });
+  return full;
+}
+
+function switchKind(kind) {
+  if (kind === painting.type) return;
+  if (hasStops() && kind !== "blobs") {
+    // Between linear, radial and conic the colours stay just where they are
+    painting = placed({ ...painting, type: kind });
+  } else {
+    const { background, name } = painting;
+    painting = {
+      ...fresh(
+        kind,
+        items().map((item) => item.color)
+      ),
+      background,
+      name,
+    };
+  }
+  selected = null;
+  commit();
+}
+
+for (const radio of document.querySelectorAll("input[name=kind]")) {
+  radio.addEventListener("change", () => switchKind(radio.value));
+}
 
 // ── History ────────────────────────────────────────────────────────────────
 
@@ -128,7 +194,7 @@ function commit() {
 // The page's link always holds the painting, so it can be shared or reloaded
 function saved() {
   render();
-  history.replaceState(null, "", painting.blobs.length ? `#${toHash(painting)}` : location.pathname);
+  history.replaceState(null, "", isBlank() ? location.pathname : `#${toHash(painting)}`);
 }
 
 function travel(from, to) {
@@ -143,7 +209,7 @@ $("undo").addEventListener("click", () => undoStack.length > 1 && travel(undoSta
 $("redo").addEventListener("click", () => redoStack.length > 0 && travel(redoStack, undoStack));
 
 $("clear").addEventListener("click", () => {
-  painting = { type: "blobs", blobs: [] };
+  painting = fresh(painting.type);
   selected = null;
   commit();
 });
@@ -156,16 +222,17 @@ function render() {
   document.documentElement.style.setProperty("--current-background", painting.background || "transparent");
   document.documentElement.style.setProperty(
     "--current-gradient",
-    painting.blobs.length ? painting.blobs.map(blobCss).join(", ") : "var(--site-gradient)"
+    isBlank() ? "var(--site-gradient)" : layers(painting).join(", ")
   );
 
-  $("empty").hidden = painting.blobs.length > 0 || Boolean(preview);
-  $("css").textContent = painting.blobs.length || painting.background ? cssText(painting) : "/* paint something! */";
+  $("empty").hidden = !isBlank() || Boolean(preview);
+  $("css").textContent = isBlank() && !painting.background ? "/* paint something! */" : cssText(painting);
   $("undo").disabled = undoStack.length < 2;
   $("redo").disabled = redoStack.length === 0;
-  $("copy").disabled = !painting.blobs.length && !painting.background;
+  $("copy").disabled = isBlank() && !painting.background;
+  document.querySelector(`input[name=kind][value=${painting.type}]`).checked = true;
 
-  const remixing = painting.name && painting.blobs.length;
+  const remixing = painting.name && !isBlank();
   $("remixing").hidden = !remixing;
   if (remixing) {
     $("remixing-link").textContent = painting.name;
@@ -173,45 +240,98 @@ function render() {
   }
 
   renderHandles();
+  renderStops();
   renderTools();
 }
 
-// A dot on each blob to grab, move and change it
+function dot({ x, y, color, label, index }) {
+  const handle = document.createElement("button");
+  handle.type = "button";
+  handle.className = "handle";
+  handle.style.left = `${x}%`;
+  if (y !== undefined) handle.style.top = `${y}%`;
+  handle.style.setProperty("--handle-color", splitAlpha(color).hex);
+  handle.setAttribute("aria-label", label);
+  handle.setAttribute("aria-pressed", selected === index);
+  handle.dataset.index = index;
+  return handle;
+}
+
+// A dot on each blob to grab, move and change it; or one in the middle of a
+// radial or conic gradient
 function renderHandles() {
+  if (hasStops()) {
+    const middle = dot({ x: painting.x, y: painting.y, color: "#ffffff", label: "the middle" });
+    middle.classList.add("handle--middle");
+    delete middle.dataset.index;
+    middle.dataset.middle = "";
+    middle.removeAttribute("aria-pressed");
+    handles.replaceChildren(...(painting.type === "linear" ? [] : [middle]));
+    return;
+  }
   handles.replaceChildren(
-    ...painting.blobs.map((blob, index) => {
-      const handle = document.createElement("button");
-      handle.type = "button";
-      handle.className = "handle";
-      handle.style.left = `${blob.x}%`;
-      handle.style.top = `${blob.y}%`;
-      handle.style.setProperty("--handle-color", splitAlpha(blob.color).hex);
-      handle.setAttribute("aria-label", `blob ${index + 1}, ${splitAlpha(blob.color).hex}, at ${blob.x}% ${blob.y}%`);
-      handle.setAttribute("aria-pressed", selected === index);
-      handle.dataset.index = index;
-      return handle;
-    })
+    ...painting.blobs.map((blob, index) =>
+      dot({
+        ...blob,
+        label: `blob ${index + 1}, ${splitAlpha(blob.color).hex}, at ${blob.x}% ${blob.y}%`,
+        index,
+      })
+    )
   );
 }
 
-// The tools show the chosen blob, or the brush when none is chosen
+// The colour stops, on a bar of their own under the picture
+function renderStops() {
+  $("stops-field").hidden = !hasStops();
+  if (!hasStops()) return;
+  stopsBar.style.backgroundImage = layers({ type: "linear", angle: 90, stops: painting.stops })[0];
+  stopsBar.replaceChildren(
+    ...painting.stops.map((stop, index) =>
+      dot({ x: stop.at, color: stop.color, label: `colour ${index + 1}, ${stop.color}, at ${stop.at}%`, index })
+    )
+  );
+  const turn = {
+    linear: "drag across the picture to turn it",
+    radial: "click or drag on the picture to move its middle",
+    conic: "drag across the picture to turn it, or drag its middle",
+  }[painting.type];
+  $("stops-help").textContent = `click the bar to add a colour, and drag the dots to move them. ${turn}`;
+}
+
+// The tools show the chosen blob or stop, or the brush when none is chosen
 function renderTools() {
-  const source = selected === null ? brushAsBlob() : painting.blobs[selected];
+  const source = selected === null ? brushAsBlob() : items()[selected];
   const { hex, alpha } = splitAlpha(source.color);
   controls.color.value = hex;
   controls.opacity.value = Math.round((1 - alpha) * 100);
   $("opacity-value").textContent = `${controls.opacity.value}%`;
-  controls.size.value = source.size;
-  $("size-value").textContent = `${Math.round(source.size)}%`;
-  document.querySelector(`input[name=shape][value=${source.shape || "circle"}]`).checked = true;
   for (const swatch of document.querySelectorAll(".swatch")) {
     swatch.setAttribute("aria-pressed", swatch.dataset.color === hex);
   }
 
-  $("tools-title").textContent = selected === null ? "brush" : `blob ${selected + 1}`;
+  $("size-field").hidden = hasStops();
+  $("shape-field").hidden = hasStops();
+  if (!hasStops()) {
+    controls.size.value = source.size;
+    $("size-value").textContent = `${Math.round(source.size)}%`;
+    document.querySelector(`input[name=shape][value=${source.shape || "circle"}]`).checked = true;
+  }
+
+  $("angle-field").hidden = !Number.isFinite(painting.angle) || !hasStops();
+  if (hasStops() && Number.isFinite(painting.angle)) {
+    controls.angle.value = painting.angle;
+    $("angle-value").textContent = `${Math.round(painting.angle)}°`;
+  }
+
+  const what = hasStops() ? "colour" : "blob";
+  $("tools-title").textContent = selected === null ? "brush" : `${what} ${selected + 1}`;
   $("selected-actions").hidden = selected === null;
+  $("forward").hidden = hasStops();
+  $("backward").hidden = hasStops();
   $("forward").disabled = selected === 0;
-  $("backward").disabled = selected === painting.blobs.length - 1;
+  $("backward").disabled = selected === items().length - 1;
+  // A gradient needs two colours at least
+  $("delete").disabled = hasStops() && painting.stops.length <= 2;
 
   controls.hasBackground.checked = Boolean(painting.background);
   $("background-field").hidden = !painting.background;
@@ -229,11 +349,19 @@ function brushAsBlob() {
 
 function pointAt(event) {
   const rect = canvas.getBoundingClientRect();
-  const clamp = (n) => Math.min(100, Math.max(0, Math.round(n)));
   return {
     x: clamp(((event.clientX - rect.left) / rect.width) * 100),
     y: clamp(((event.clientY - rect.top) / rect.height) * 100),
   };
+}
+
+// Points the gradient at the pointer, from the middle (0° is up)
+function turnTowards(event) {
+  const rect = canvas.getBoundingClientRect();
+  const middleX = rect.left + (rect.width * (painting.type === "conic" ? painting.x : 50)) / 100;
+  const middleY = rect.top + (rect.height * (painting.type === "conic" ? painting.y : 50)) / 100;
+  const degrees = (Math.atan2(event.clientY - middleY, event.clientX - middleX) * 180) / Math.PI;
+  painting.angle = Math.round((degrees + 90 + 360) % 360);
 }
 
 let dragging = null;
@@ -241,16 +369,23 @@ let dragging = null;
 canvas.addEventListener("pointerdown", (event) => {
   if (event.button !== 0 || document.fullscreenElement) return;
   const handle = event.target.closest(".handle");
-  if (handle) {
+  if (hasStops()) {
+    // Move the middle, or turn it
+    const what = handle?.dataset.middle !== undefined || painting.type === "radial" ? "middle" : "angle";
+    if (what === "middle" && !handle) Object.assign(painting, pointAt(event));
+    if (what === "angle") turnTowards(event);
+    dragging = { pointer: event.pointerId, what, moved: !handle };
+  } else if (handle) {
     selected = Number(handle.dataset.index);
+    dragging = { pointer: event.pointerId, what: "blob", moved: false };
   } else {
     // A new blob, which follows the pointer until it's let go
     painting.blobs.unshift({ ...pointAt(event), ...brushAsBlob() });
     if (painting.blobs[0].shape === "circle") delete painting.blobs[0].shape;
     selected = 0;
+    dragging = { pointer: event.pointerId, what: "blob", moved: true, isNew: true };
   }
   preview = null;
-  dragging = { pointer: event.pointerId, moved: !handle, painting: !handle };
   canvas.setPointerCapture(event.pointerId);
   render();
   event.preventDefault();
@@ -260,10 +395,12 @@ canvas.addEventListener("pointermove", (event) => {
   // Full screen is for looking at it, not painting
   if (document.fullscreenElement) return;
   if (dragging?.pointer === event.pointerId) {
-    Object.assign(painting.blobs[selected], pointAt(event));
+    if (dragging.what === "blob") Object.assign(painting.blobs[selected], pointAt(event));
+    if (dragging.what === "middle") Object.assign(painting, pointAt(event));
+    if (dragging.what === "angle") turnTowards(event);
     dragging.moved = true;
     render();
-  } else if (!dragging && event.pointerType === "mouse" && !event.target.closest(".handle")) {
+  } else if (!dragging && !hasStops() && event.pointerType === "mouse" && !event.target.closest(".handle")) {
     // Show where the next blob would go
     preview = { ...pointAt(event), ...brushAsBlob() };
     render();
@@ -272,11 +409,11 @@ canvas.addEventListener("pointermove", (event) => {
 
 function stopDragging(event) {
   if (dragging?.pointer !== event.pointerId) return;
-  const { moved, painting: wasNew } = dragging;
+  const { moved, isNew } = dragging;
   dragging = null;
-  // A new blob is only chosen while it's placed, so the brush is free for the
-  // next one; click its dot to change it
-  if (wasNew) selected = null;
+  // Something new is only chosen while it's placed, so the brush is free for
+  // the next one; click its dot to change it
+  if (isNew) selected = null;
   if (moved) commit();
   else render();
 }
@@ -290,34 +427,78 @@ canvas.addEventListener("pointerleave", () => {
   }
 });
 
-// Arrow keys move the chosen dot; delete removes it
-handles.addEventListener("focusin", (event) => {
+// ── The colour stops ───────────────────────────────────────────────────────
+
+function stopAt(event) {
+  const rect = stopsBar.getBoundingClientRect();
+  return clamp(((event.clientX - rect.left) / rect.width) * 100);
+}
+
+stopsBar.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0) return;
   const handle = event.target.closest(".handle");
-  if (handle && selected !== Number(handle.dataset.index)) {
+  if (handle) {
     selected = Number(handle.dataset.index);
-    render();
-    handles.querySelector(`[data-index="${selected}"]`).focus();
+  } else {
+    painting.stops.push({ color: withAlpha(brush.color, brush.alpha), at: stopAt(event) });
+    selected = painting.stops.length - 1;
   }
+  dragging = { pointer: event.pointerId, what: "stop", moved: !handle, isNew: !handle };
+  stopsBar.setPointerCapture(event.pointerId);
+  render();
+  event.preventDefault();
 });
 
-handles.addEventListener("keydown", (event) => {
-  if (selected === null) return;
-  const step = event.shiftKey ? 5 : 1;
-  const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
-  if (moves[event.key]) {
-    const blob = painting.blobs[selected];
-    blob.x = Math.min(100, Math.max(0, blob.x + moves[event.key][0]));
-    blob.y = Math.min(100, Math.max(0, blob.y + moves[event.key][1]));
-  } else if (event.key === "Delete" || event.key === "Backspace") {
-    removeSelected();
-    return;
-  } else {
-    return;
-  }
-  event.preventDefault();
-  commit();
-  handles.querySelector(`[data-index="${selected}"]`).focus();
+stopsBar.addEventListener("pointermove", (event) => {
+  if (dragging?.pointer !== event.pointerId) return;
+  painting.stops[selected].at = stopAt(event);
+  dragging.moved = true;
+  render();
 });
+
+stopsBar.addEventListener("pointerup", stopDragging);
+stopsBar.addEventListener("pointercancel", stopDragging);
+
+// ── The dots, from the keyboard ────────────────────────────────────────────
+//
+// Arrow keys move the chosen dot; delete removes it.
+
+for (const container of [handles, stopsBar]) {
+  container.addEventListener("focusin", (event) => {
+    const handle = event.target.closest(".handle[data-index]");
+    if (handle && selected !== Number(handle.dataset.index)) {
+      selected = Number(handle.dataset.index);
+      render();
+      container.querySelector(`[data-index="${selected}"]`).focus();
+    }
+  });
+
+  container.addEventListener("keydown", (event) => {
+    const handle = event.target.closest(".handle");
+    if (!handle) return;
+    const isMiddle = handle.dataset.middle !== undefined;
+    if ((event.key === "Delete" || event.key === "Backspace") && !isMiddle && selected !== null) {
+      event.preventDefault();
+      removeSelected();
+      return;
+    }
+    const step = event.shiftKey ? 5 : 1;
+    const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+    if (!moves[event.key]) return;
+    const [dx, dy] = moves[event.key];
+    event.preventDefault();
+    if (isMiddle) {
+      Object.assign(painting, { x: clamp(painting.x + dx), y: clamp(painting.y + dy) });
+    } else if (hasStops()) {
+      painting.stops[selected].at = clamp(painting.stops[selected].at + (dx || -dy));
+    } else {
+      const blob = painting.blobs[selected];
+      Object.assign(blob, { x: clamp(blob.x + dx), y: clamp(blob.y + dy) });
+    }
+    commit();
+    container.querySelector(isMiddle ? "[data-middle]" : `[data-index="${selected}"]`).focus();
+  });
+}
 
 $("show-dots").addEventListener("change", (event) => {
   handles.hidden = !event.target.checked;
@@ -343,13 +524,13 @@ addSwatches(colors, $("palette"));
 
 function setColor(hex) {
   brush.color = hex;
-  change((blob) => (blob.color = withAlpha(hex, splitAlpha(blob.color).alpha)));
+  change((item) => (item.color = withAlpha(hex, splitAlpha(item.color).alpha)));
 }
 
-/** Changes the chosen blob (if any), and remembers it for the next one */
+/** Changes the chosen blob or stop (if any), and remembers it for the next one */
 function change(update, { final = true } = {}) {
   if (selected !== null) {
-    update(painting.blobs[selected]);
+    update(items()[selected]);
     if (final) commit();
     else render();
   } else {
@@ -359,13 +540,13 @@ function change(update, { final = true } = {}) {
 
 controls.color.addEventListener("input", () => {
   brush.color = controls.color.value;
-  change((blob) => (blob.color = withAlpha(controls.color.value, splitAlpha(blob.color).alpha)), { final: false });
+  change((item) => (item.color = withAlpha(controls.color.value, splitAlpha(item.color).alpha)), { final: false });
 });
 
 controls.opacity.addEventListener("input", () => {
   brush.alpha = 1 - controls.opacity.value / 100;
   $("opacity-value").textContent = `${controls.opacity.value}%`;
-  change((blob) => (blob.color = withAlpha(splitAlpha(blob.color).hex, brush.alpha)), { final: false });
+  change((item) => (item.color = withAlpha(splitAlpha(item.color).hex, brush.alpha)), { final: false });
 });
 
 controls.size.addEventListener("input", () => {
@@ -373,6 +554,12 @@ controls.size.addEventListener("input", () => {
   $("size-value").textContent = `${brush.size}%`;
   change((blob) => (blob.size = brush.size), { final: false });
 });
+
+controls.angle.addEventListener("input", () => {
+  painting.angle = Number(controls.angle.value);
+  render();
+});
+controls.angle.addEventListener("change", commit);
 
 // Sliders and the colour picker change things as they move; this makes each
 // whole movement one step to undo
@@ -401,7 +588,7 @@ controls.background.addEventListener("input", () => {
 });
 controls.background.addEventListener("change", commit);
 
-// ── The chosen blob ────────────────────────────────────────────────────────
+// ── The chosen blob or stop ────────────────────────────────────────────────
 
 function deselect() {
   selected = null;
@@ -409,7 +596,8 @@ function deselect() {
 }
 
 function removeSelected() {
-  painting.blobs.splice(selected, 1);
+  if (hasStops() && painting.stops.length <= 2) return;
+  items().splice(selected, 1);
   selected = null;
   commit();
 }
@@ -441,8 +629,8 @@ document.addEventListener("keydown", (event) => {
 // ── Surprise! ──────────────────────────────────────────────────────────────
 
 $("surprise").addEventListener("click", () => {
-  const { name: _, ...fresh } = surprise({ blobsOnly: true });
-  painting = fresh;
+  const { name: _, ...made } = surprise({ type: painting.type });
+  painting = placed(made);
   selected = null;
   commit();
 });
@@ -456,5 +644,5 @@ fullScreen(canvas, $("full-screen"));
 // ── Start ──────────────────────────────────────────────────────────────────
 
 const fromLink = fromHash(location.hash);
-if (fromLink?.type === "blobs") painting = fromLink;
+if (fromLink) painting = placed(fromLink);
 commit();
