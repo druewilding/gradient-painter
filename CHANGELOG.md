@@ -1,5 +1,14 @@
 # Changelog
 
+## [1.1.0](https://github.com/druewilding/gradient-painter/compare/v1.0.0...v1.1.0) (2026-12-12)
+
+
+### Features
+
+* Keep a painting with a name, in the Fancy Gradients collection ([#4](https://github.com/druewilding/gradient-painter/issues/4)) ([bb658a7](https://github.com/druewilding/gradient-painter/commit/bb658a7007adabe84568c7dd8f3de6aee4864077))
+* Redesign the painter with klods-css, with linear, radial and conic gradients and colour stops to drag ([#3](https://github.com/druewilding/gradient-painter/issues/3)) ([8e7a6ce](https://github.com/druewilding/gradient-painter/commit/8e7a6ce8a67216ee0406dd9bcbf8e1ca5499d60e))
+* Suggest the next name when keeping a remix, like sunset 2 ([#5](https://github.com/druewilding/gradient-painter/issues/5)) ([2af5909](https://github.com/druewilding/gradient-painter/commit/2af590977e895339f50514a70cffb9ec6533b2e0))
+
 ## 1.0.0 (2026-12-12)
 
 
