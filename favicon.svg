@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- A painting in progress, with one of the painter's dots on it -->
+  <defs>
+    <radialGradient id="pink" cx="0.15" cy="0.2" r="0.8">
+      <stop offset="0" stop-color="#ff7eb3" />
+      <stop offset="1" stop-color="#ff7eb3" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="violet" cx="0.9" cy="0.15" r="0.7">
+      <stop offset="0" stop-color="#7a5cff" />
+      <stop offset="1" stop-color="#7a5cff" stop-opacity="0" />
+    </radialGradient>
+    <radialGradient id="teal" cx="0.85" cy="0.9" r="0.7">
+      <stop offset="0" stop-color="#3fd6cf" />
+      <stop offset="1" stop-color="#3fd6cf" stop-opacity="0" />
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="#ffc75e" />
+  <rect width="64" height="64" rx="14" fill="url(#teal)" />
+  <rect width="64" height="64" rx="14" fill="url(#violet)" />
+  <rect width="64" height="64" rx="14" fill="url(#pink)" />
+  <circle cx="40" cy="40" r="10" fill="#7a5cff" stroke="#fff" stroke-width="4" />
+  <circle cx="40" cy="40" r="12.5" fill="none" stroke="#1a1a1a" stroke-width="1.5" />
+</svg>

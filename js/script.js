@@ -646,3 +646,13 @@ fullScreen(canvas, $("full-screen"));
 const fromLink = fromHash(location.hash);
 if (fromLink) painting = placed(fromLink);
 commit();
+
+// A link pasted into the same tab only changes the part after the #, so the
+// page doesn't load again: paint it here, as a step that can be undone
+addEventListener("hashchange", () => {
+  const linked = fromHash(location.hash);
+  if (!linked) return;
+  painting = placed(linked);
+  selected = null;
+  commit();
+});
