@@ -1,52 +1,196 @@
-body {
-  padding: 10px;
-  font-family: "Open Sans", sans-serif;
+/* ── Layout ─────────────────────────────────────────────────────────────── */
+
+.painter__remixing {
+  margin: var(--klods-space-2) 0 0;
+  font-size: var(--klods-font-size-sm);
 }
 
-#canvas {
-  width: 95vw;
-  height: 60vh;
-  border: 1px solid #aaa;
-  border-radius: 5px;
+.painter__layout {
+  display: grid;
+  gap: var(--klods-space-5);
+}
+
+@media (min-width: 60rem) {
+  .painter__layout {
+    grid-template-columns: minmax(0, 1fr) 19rem;
+    align-items: start;
+    gap: var(--klods-space-6);
+  }
+}
+
+.painter__canvas-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--klods-space-4);
+  min-width: 0;
+}
+
+/* ── The canvas ─────────────────────────────────────────────────────────── */
+
+.canvas {
   position: relative;
-  overflow: hidden;
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  max-height: 75vh;
+  border: 1px solid var(--klods-color-border);
+  border-radius: var(--klods-radius-lg);
+  box-shadow: var(--klods-shadow-md);
+  cursor: crosshair;
+  /* Drags paint, rather than scroll the page */
+  touch-action: none;
+  user-select: none;
 }
 
-.buttons,
-#colorPicker,
-#sizePicker {
-  margin: 10px 0;
+.canvas__empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: var(--klods-space-4);
+  color: var(--klods-color-muted);
+  text-align: center;
+  pointer-events: none;
 }
 
-.colorBtn {
-  width: 40px;
-  height: 40px;
-  border: none;
+.canvas__empty[hidden] {
+  display: none;
+}
+
+.canvas__handles {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.handle {
+  position: absolute;
+  width: 1.25rem;
+  height: 1.25rem;
+  padding: 0;
+  translate: -50% -50%;
+  border: 2px solid var(--klods-color-bg);
+  border-radius: 50%;
+  background: var(--handle-color);
+  box-shadow:
+    0 0 0 1px var(--klods-color-fg),
+    var(--klods-shadow-sm);
+  cursor: grab;
+  pointer-events: auto;
+  transition: scale var(--klods-transition);
+}
+
+.handle:hover {
+  scale: 1.2;
+}
+
+.handle[aria-pressed="true"] {
+  scale: 1.35;
+  box-shadow:
+    0 0 0 2px var(--klods-color-accent),
+    var(--klods-shadow-md);
+}
+
+.handle:focus-visible {
+  outline: 2px solid var(--klods-color-accent);
+  outline-offset: 3px;
+}
+
+.handle:active {
+  cursor: grabbing;
+}
+
+/* Bigger to grab with a finger */
+@media (pointer: coarse) {
+  .handle {
+    width: 1.75rem;
+    height: 1.75rem;
+  }
+}
+
+.painter__bar {
+  flex-wrap: wrap;
+}
+
+/* ── The tools ──────────────────────────────────────────────────────────── */
+
+.painter__tools-title {
+  margin: 0;
+  font-size: var(--klods-font-size-lg);
+}
+
+.painter__field {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.painter__field legend {
+  margin-bottom: var(--klods-space-2);
+  padding: 0;
+}
+
+.palette {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(2rem, 1fr));
+  gap: var(--klods-space-1);
+  margin-bottom: var(--klods-space-3);
+}
+
+.swatch {
+  aspect-ratio: 1;
+  padding: 0;
+  border: 1px solid var(--klods-color-border);
+  border-radius: var(--klods-radius-sm);
   cursor: pointer;
-  margin: 3px;
-  border-radius: 5px;
-  border: 1px solid #bbb;
+  transition: scale var(--klods-transition);
 }
 
-.colorBtn.active,
-.colorBtn:hover {
-  border: 1px solid #222;
-  box-shadow: 0px 0px 10px rgba(0, 0, 0, 0.5);
+.swatch:hover {
+  scale: 1.1;
 }
 
-#cssOutput {
-  white-space: pre-wrap;
-  background-color: #f0f0f0;
-  border: 1px solid #ddd;
-  padding: 10px;
+.swatch[aria-pressed="true"] {
+  outline: 2px solid var(--klods-color-accent);
+  outline-offset: 2px;
 }
 
-button#reset {
-  margin-left: 30px;
+.swatch:focus-visible {
+  outline: 2px solid var(--klods-color-accent);
+  outline-offset: 2px;
 }
 
-footer {
-  margin-top: 4em;
-  font-size: 0.9em;
-  color: #666;
+.painter__rule {
+  width: 100%;
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--klods-color-border);
+}
+
+output {
+  min-width: 3ch;
+  font-size: var(--klods-font-size-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+/* ── The CSS ────────────────────────────────────────────────────────────── */
+
+.painter__output {
+  display: flex;
+  flex-direction: column;
+  gap: var(--klods-space-3);
+  margin-top: var(--klods-space-6);
+}
+
+.painter__output-title {
+  margin: 0;
+  font-size: var(--klods-font-size-xl);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .handle,
+  .swatch {
+    transition: none;
+  }
 }

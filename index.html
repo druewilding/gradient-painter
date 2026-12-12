@@ -3,43 +3,145 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Gradient Painter</title>
+    <meta name="description" content="make your own beautiful css gradients" />
+    <link rel="stylesheet" href="https://unpkg.com/klods-css@2/dist/klods.min.css" />
+    <link rel="stylesheet" href="css/site.css" />
     <link rel="stylesheet" href="css/style.css" />
+    <title>Gradient Painter</title>
   </head>
 
   <body>
-    <h1>Gradient Painter</h1>
-    <p>Pick a colour and start painting!</p>
-    <div id="colorPicker"></div>
-    <div id="sizePicker">
-      <label for="size">Brush size:</label>
-      <select id="size">
-        <option value="10">10%</option>
-        <option value="20">20%</option>
-        <option value="30">30%</option>
-        <option value="40">40%</option>
-        <option value="50">50%</option>
-        <option value="60">60%</option>
-        <option value="70">70%</option>
-        <option value="80" selected>80%</option>
-        <option value="90">90%</option>
-        <option value="100">100%</option>
-      </select>
+    <div class="klods-page">
+      <header class="klods-header site-header">
+        <nav class="klods-segmented site-nav" aria-label="gradient tools">
+          <a class="klods-segmented__option" href="/fancy-gradients/">Fancy Gradients</a>
+          <a class="klods-segmented__option" href="/gradient-painter/" aria-current="page">Gradient Painter</a>
+        </nav>
+      </header>
+
+      <main class="klods-content painter">
+        <header class="site-intro">
+          <h1 class="site-title">Gradient Painter</h1>
+          <p class="klods-lead klods-muted">Pick a colour and start painting!</p>
+          <p id="remixing" class="klods-muted painter__remixing" hidden>
+            remixing <a id="remixing-link" class="klods-link" href="/fancy-gradients/"></a> from Fancy Gradients
+          </p>
+        </header>
+
+        <div class="painter__layout">
+          <div class="painter__canvas-wrap">
+            <div id="canvas" class="canvas" aria-label="painting: click or tap to add a blob of colour">
+              <p id="empty" class="canvas__empty">click or tap anywhere to paint</p>
+              <div id="handles" class="canvas__handles"></div>
+            </div>
+
+            <div class="klods-spread painter__bar">
+              <div class="klods-cluster klods-cluster--gap-2">
+                <button id="undo" class="klods-button" type="button" title="undo (⌘Z)">undo</button>
+                <button id="redo" class="klods-button" type="button" title="redo (⇧⌘Z)">redo</button>
+                <button id="clear" class="klods-button klods-button--ghost" type="button">start again</button>
+              </div>
+              <label class="klods-switch">
+                <input id="show-dots" class="klods-switch__input" type="checkbox" role="switch" checked />
+                <span class="klods-switch__track"></span>
+                <span class="klods-switch__label">show the dots</span>
+              </label>
+            </div>
+          </div>
+
+          <aside class="klods-card painter__tools" aria-label="brush">
+            <div class="klods-stack">
+              <h2 id="tools-title" class="painter__tools-title">brush</h2>
+
+              <fieldset class="painter__field">
+                <legend class="klods-label">colour</legend>
+                <div id="palette" class="palette"></div>
+                <label class="klods-input klods-input--color painter__custom">
+                  <input id="color" type="color" value="#87ceeb" />
+                  <span>any colour</span>
+                </label>
+              </fieldset>
+
+              <div class="klods-field">
+                <label class="klods-label" for="opacity">see-through</label>
+                <div class="klods-input klods-input--range">
+                  <input id="opacity" type="range" min="0" max="90" value="0" />
+                  <output id="opacity-value" for="opacity">0%</output>
+                </div>
+              </div>
+
+              <div class="klods-field">
+                <label class="klods-label" for="size">size</label>
+                <div class="klods-input klods-input--range">
+                  <input id="size" type="range" min="5" max="150" value="80" />
+                  <output id="size-value" for="size">80%</output>
+                </div>
+              </div>
+
+              <div class="klods-field">
+                <span class="klods-label" id="shape-label">shape</span>
+                <div class="klods-segmented" role="radiogroup" aria-labelledby="shape-label">
+                  <label class="klods-segmented__option">
+                    <input class="klods-segmented__input" type="radio" name="shape" value="circle" checked />
+                    circle
+                  </label>
+                  <label class="klods-segmented__option">
+                    <input class="klods-segmented__input" type="radio" name="shape" value="ellipse" />
+                    stretchy
+                  </label>
+                </div>
+              </div>
+
+              <div id="selected-actions" class="klods-cluster klods-cluster--gap-2" hidden>
+                <button id="done" class="klods-button" type="button">done</button>
+                <button id="forward" class="klods-button klods-button--ghost" type="button">bring forward</button>
+                <button id="backward" class="klods-button klods-button--ghost" type="button">send back</button>
+                <button id="delete" class="klods-button klods-button--danger" type="button">delete</button>
+              </div>
+
+              <hr class="painter__rule" />
+
+              <div class="klods-field">
+                <label class="klods-switch">
+                  <input id="has-background" class="klods-switch__input" type="checkbox" role="switch" />
+                  <span class="klods-switch__track"></span>
+                  <span class="klods-switch__label">background colour</span>
+                </label>
+                <label class="klods-input klods-input--color" id="background-field" hidden>
+                  <input id="background" type="color" value="#3a2d5d" />
+                  <span id="background-value">#3a2d5d</span>
+                </label>
+              </div>
+
+              <button id="surprise" class="klods-button klods-button--ghost" type="button">surprise me</button>
+            </div>
+          </aside>
+        </div>
+
+        <section class="painter__output" aria-labelledby="css-title">
+          <div class="klods-spread">
+            <h2 id="css-title" class="painter__output-title">CSS</h2>
+            <div class="klods-cluster klods-cluster--gap-2">
+              <button id="copy" class="klods-button klods-button--primary" type="button">copy css</button>
+              <button id="share" class="klods-button" type="button">copy link</button>
+            </div>
+          </div>
+          <pre class="klods-pre css-output"><code id="css"></code></pre>
+        </section>
+
+        <aside class="klods-card site-elsewhere">
+          <p>
+            want some inspiration? take a look at
+            <a class="klods-link" href="/fancy-gradients/">Fancy Gradients</a> where i collect some good ones!
+          </p>
+        </aside>
+      </main>
+
+      <footer class="klods-footer klods-text-center">
+        Made by <a class="klods-link" href="https://www.druewilding.com/">Drue Wilding</a>
+      </footer>
     </div>
-    <div id="canvas"></div>
-    <div class="buttons">
-      <button id="undo">Undo</button>
-      <button id="redo">Redo</button>
-      <button id="reset">Reset</button>
-    </div>
-    <h2>CSS</h2>
-    <pre id="cssOutput"></pre>
-    <footer>
-      <p>
-        want some inspiration? take a look at <a href="/fancy-gradients/">Fancy Gradients</a> where i collect some good
-        ones!
-      </p>
-    </footer>
-    <script src="js/script.js"></script>
+
+    <script type="module" src="js/script.js"></script>
   </body>
 </html>

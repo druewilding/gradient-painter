@@ -1,0 +1,86 @@
+/* What every page of the gradient minisite shares (keep the copies in
+   fancy-gradients and gradient-painter the same). */
+
+/* A rich violet, in light and dark */
+:root {
+  --klods-color-accent: light-dark(#7a2fc0, #d2a6ff);
+  --klods-color-accent-fg: light-dark(#ffffff, #1f0a36);
+  --site-gradient:
+    radial-gradient(circle at 20% 30%, #ff00ff99, transparent 70%),
+    radial-gradient(circle at 80% 60%, #00ffff99, transparent 60%), linear-gradient(90deg, #7a2fc0, #3a2d5d);
+}
+
+/* klods components set their own display, which would beat the hidden attribute */
+[hidden] {
+  display: none;
+}
+
+/* ── Header ─────────────────────────────────────────────────────────────── */
+
+.site-header {
+  justify-content: center;
+  padding-block: var(--klods-space-2);
+}
+
+.site-nav {
+  justify-content: center;
+}
+
+.site-nav .klods-segmented__option {
+  color: inherit;
+  text-decoration: none;
+}
+
+.site-nav .klods-segmented__option[aria-current="page"] {
+  color: var(--klods-color-accent-fg);
+  background: var(--klods-color-accent);
+}
+
+/* ── Title ──────────────────────────────────────────────────────────────── */
+
+.site-intro {
+  margin-bottom: var(--klods-space-6);
+  text-align: center;
+}
+
+.site-title {
+  margin: 0;
+  font-size: clamp(2.25rem, 8vw, 3.75rem);
+  line-height: var(--klods-line-height-tight);
+  letter-spacing: -0.03em;
+}
+
+/* A ribbon under the title, in the gradient of the moment */
+.site-title::after {
+  content: "";
+  display: block;
+  width: 7rem;
+  height: 0.5rem;
+  margin: var(--klods-space-3) auto 0;
+  border-radius: var(--klods-radius-pill);
+  background-color: var(--current-background, transparent);
+  background-image: var(--current-gradient, var(--site-gradient));
+  transition: background var(--klods-transition);
+}
+
+.site-intro .klods-lead {
+  margin: var(--klods-space-3) 0 0;
+}
+
+/* ── The rest ───────────────────────────────────────────────────────────── */
+
+.site-elsewhere {
+  margin-top: var(--klods-space-7);
+  text-align: center;
+}
+
+.site-elsewhere p {
+  margin: 0;
+}
+
+.css-output {
+  max-height: 22rem;
+  white-space: pre;
+  margin: 0;
+  font-size: var(--klods-font-size-sm);
+}
